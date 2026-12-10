@@ -1,0 +1,7 @@
+/* You can add global styles to this file, and also import other style files */
+
+:root { --ink: #14213d; --mute: #5b6b86; --bg: #e8edf4; --panel: #fff; --line: #d3dbe8; --acc: #2a5bd7; --err: #b3261e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, 'Segoe UI', sans-serif; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,93 @@
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 40" aria-hidden="true">
+      <path d="M16 6 24 1 32 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <rect x="3" y="7" width="42" height="30" rx="6" fill="#fff" />
+      <rect x="7" y="11" width="34" height="22" rx="3" fill="#14213d" />
+      @for (c of bars; track c; let i = $index) { <rect [attr.x]="9 + i * 4.2857" y="14" width="4.2857" height="14" [attr.fill]="c" /> }
+    </svg>
+    <div>
+      <h1>TV del mundo</h1>
+      <p class="sub">Elige un país, filtra sus canales y míralos en directo.</p>
+    </div>
+  </div>
+  @if (!svc.loading() && !svc.error()) {
+    <dl class="stats">
+      <div><dt>canales</dt><dd>{{ svc.channels().length.toLocaleString('es') }}</dd></div>
+      <div><dt>países</dt><dd>{{ svc.countries().length.toLocaleString('es') }}</dd></div>
+    </dl>
+  }
+</header>
+<div class="bars" aria-hidden="true"></div>
+
+@if (svc.loading()) {
+  <p class="msg">Cargando canales…</p>
+} @else if (svc.error()) {
+  <p class="msg bad">{{ svc.error() }} <button (click)="svc.load()">Reintentar</button></p>
+} @else {
+  <main>
+    <aside>
+      <input type="search" placeholder="Buscar país" aria-label="Buscar país" [value]="countryQ()" (input)="countryQ.set(value($event))" />
+      <ul class="scroll">
+        @for (c of shownCountries(); track c.code) {
+          <li>
+            <button class="item" [class.on]="c.code === country()" (click)="pickCountry(c.code)">
+              <span class="flag">{{ c.flag }}</span><span class="grow">{{ c.name }}</span><small>{{ svc.counts().get(c.code) }}</small>
+            </button>
+          </li>
+        }
+      </ul>
+    </aside>
+
+    <section class="list">
+      <div class="filters">
+        <select aria-label="Categoría" (change)="category.set(value($event))">
+          <option value="" [selected]="!category()">Todas las categorías</option>
+          @for (k of categoriesHere(); track k.id) { <option [value]="k.id" [selected]="k.id === category()">{{ k.name }}</option> }
+        </select>
+        <input type="search" placeholder="Buscar canal" aria-label="Buscar canal" [value]="query()" (input)="query.set(value($event))" />
+      </div>
+      <p class="count">{{ shownChannels().length }} canales</p>
+      <ul class="scroll">
+        @for (ch of shownChannels(); track ch.id) {
+          <li>
+            <button class="item" [class.on]="ch.id === selected()?.id" (click)="selected.set(ch)">
+              @if (svc.logoFor(ch); as logo) { <img [src]="logo" alt="" loading="lazy" (error)="hide($event)" /> } @else { <span class="ph"></span> }
+              <span class="grow">{{ ch.name }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="msg">No hay canales con esos filtros.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="stage">
+      @if (selected(); as ch) {
+        <h2>{{ ch.name }}</h2>
+        <app-player [streams]="svc.streamsFor(ch.id)" />
+      } @else {
+        <p class="msg">Selecciona un canal de la lista para reproducirlo.</p>
+      }
+    </section>
+  </main>
+}
+
+<footer>
+  <div class="bars" aria-hidden="true"></div>
+  <div class="foot">
+    <section>
+      <h3>TV del mundo</h3>
+      <p>Directorio de canales de televisión por país, con reproductor integrado.</p>
+    </section>
+    <section>
+      <h3>Origen de los datos</h3>
+      <p>Canales y streams del proyecto comunitario <a href="https://github.com/iptv-org/api" target="_blank" rel="noopener">iptv-org</a>. Los nombres y logotipos pertenecen a sus propietarios.</p>
+    </section>
+    <section>
+      <h3>Aviso</h3>
+      <p>Los streams son de terceros: pueden caerse o no estar disponibles en tu país. Esta aplicación no almacena contenido.</p>
+    </section>
+  </div>
+  <p class="legal">© {{ year }} TV del mundo · Hecho con Angular y hls.js</p>
+</footer>
